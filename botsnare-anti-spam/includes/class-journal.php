@@ -158,10 +158,9 @@ final class Journal {
 	 */
 	public static function blocked_total( $days ) {
 		global $wpdb;
-		$table = self::table();
 		$since = gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal.
-		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE created_at >= %s", $since ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table, value changes on every request.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE created_at >= %s', self::table(), $since ) );
 	}
 
 	/**
@@ -174,10 +173,9 @@ final class Journal {
 	public static function breakdown( $column, $days ) {
 		global $wpdb;
 		$column = 'reason' === $column ? 'reason' : 'context';
-		$table  = self::table();
 		$since  = gmdate( 'Y-m-d H:i:s', time() - (int) $days * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- whitelisted column + internal table.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT {$column} AS k, COUNT(*) AS n FROM {$table} WHERE created_at >= %s GROUP BY {$column} ORDER BY n DESC", $since ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT %i AS k, COUNT(*) AS n FROM %i WHERE created_at >= %s GROUP BY %i ORDER BY n DESC', $column, self::table(), $since, $column ) );
 		$out  = array();
 		foreach ( (array) $rows as $row ) {
 			$out[ $row->k ] = (int) $row->n;
@@ -193,10 +191,9 @@ final class Journal {
 	 */
 	public static function daily( $days ) {
 		global $wpdb;
-		$table = self::table();
 		$since = gmdate( 'Y-m-d 00:00:00', time() - ( (int) $days - 1 ) * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT SUBSTR(created_at, 1, 10) AS d, COUNT(*) AS n FROM {$table} WHERE created_at >= %s GROUP BY SUBSTR(created_at, 1, 10)", $since ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT SUBSTR(created_at, 1, 10) AS d, COUNT(*) AS n FROM %i WHERE created_at >= %s GROUP BY SUBSTR(created_at, 1, 10)', self::table(), $since ) );
 		$map  = array();
 		foreach ( (array) $rows as $row ) {
 			$map[ $row->d ] = (int) $row->n;
@@ -219,13 +216,12 @@ final class Journal {
 	 */
 	public static function recent( $limit = 50, $offset = 0, $context = '' ) {
 		global $wpdb;
-		$table = self::table();
 		if ( '' !== $context ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-			return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE context = %s ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $context, $limit, $offset ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+			return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i WHERE context = %s ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', self::table(), $context, $limit, $offset ) );
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d", $limit, $offset ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		return (array) $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d', self::table(), $limit, $offset ) );
 	}
 
 	/**
@@ -236,13 +232,12 @@ final class Journal {
 	 */
 	public static function count( $context = '' ) {
 		global $wpdb;
-		$table = self::table();
 		if ( '' !== $context ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE context = %s", $context ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE context = %s', self::table(), $context ) );
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', self::table() ) );
 	}
 
 	/**
@@ -250,10 +245,9 @@ final class Journal {
 	 */
 	public static function purge() {
 		global $wpdb;
-		$table  = self::table();
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - (int) Options::get( 'log_days' ) * DAY_IN_SECONDS );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-		$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} WHERE created_at < %s", $cutoff ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE created_at < %s', self::table(), $cutoff ) );
 	}
 
 	/**
@@ -261,9 +255,8 @@ final class Journal {
 	 */
 	public static function clear() {
 		global $wpdb;
-		$table = self::table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table.
-		$wpdb->query( "DELETE FROM {$table}" );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- custom table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', self::table() ) );
 		delete_option( 'botsnare_passed' );
 	}
 }

@@ -4,7 +4,7 @@
  * Plugin URI:        https://md5to.com/plugins/
  * Description:       Captcha-free anti-spam for comments, Contact Form 7, WPForms, WooCommerce and WordPress registration: honeypot, time trap, JavaScript token and rate limits.
  * Version:           1.0.0
- * Requires at least: 5.8
+ * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            MD5TO
  * Author URI:        https://md5to.com

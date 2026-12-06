@@ -1,7 +1,7 @@
 === BotSnare Anti-Spam ===
 Contributors: md5to
 Tags: anti-spam, spam, honeypot, contact form 7, comments
-Requires at least: 5.8
+Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
