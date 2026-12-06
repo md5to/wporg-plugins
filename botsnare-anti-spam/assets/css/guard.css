@@ -1,0 +1,4 @@
+/* BotSnare Anti-Spam – keep the honeypot away from humans and screen readers. */
+.botsnare-fields { margin: 0; padding: 0; border: 0; }
+.botsnare-hp { position: absolute !important; left: -10000px !important; top: auto !important; width: 1px !important; height: 1px !important; overflow: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+.botsnare-noscript { font-size: 13px; color: #b32d2e; }
