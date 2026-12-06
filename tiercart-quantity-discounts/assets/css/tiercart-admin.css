@@ -1,0 +1,6 @@
+.tiercart-panel{padding:0 12px 12px}
+.tiercart-panel>p{margin:12px 0}
+.tiercart-tier-table{max-width:640px}
+.tiercart-tier-table input[type=number],.tiercart-tier-table input[type=text]{width:100px;float:none}
+.tiercart-tier-table select{float:none;width:auto}
+.tiercart-upsell{margin-top:12px;padding:8px 12px;border:1px solid #dcdcde;background:#f6f7f7;border-radius:4px}

@@ -1,0 +1,55 @@
+# MD5TO — publica en wordpress.org por SVN los plugins gratis (GPL) de este repo público.
+# Repo público = minutos de GitHub Actions gratis. Aquí solo va código gratis: nunca pro/, llaves ni datos privados.
+name: Publicar en wordpress.org
+
+on:
+  workflow_dispatch:
+    inputs:
+      plugins:
+        description: "Carpetas separadas por espacio (vacío = todas las aprobadas)"
+        required: false
+        default: ""
+      deploy:
+        description: "Subir a wordpress.org por SVN (si no, solo prueba y zip)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wporg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Herramientas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq php-cli zip subversion rsync >/dev/null && php -v | head -1
+      - name: Revisar y empaquetar
+        env: { SEL: "${{ inputs.plugins }}" }
+        run: |
+          list=${SEL:-$(grep -vE '^\s*(#|$)' .github/fabrica/wporg-approved.txt)}
+          for p in $list; do
+            [ ! -d "$p/pro" ] || { echo "::error::$p tiene carpeta pro/: no va en este repo público"; exit 1; }
+            bash .github/fabrica/wp-package.sh "$p" dist
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-zips
+          path: dist/*.zip
+      - name: Subir a wordpress.org (solo aprobados)
+        if: inputs.deploy
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SEL: ${{ inputs.plugins }}
+        run: |
+          approved=$(grep -vE '^\s*(#|$)' .github/fabrica/wporg-approved.txt || true)
+          for p in $approved; do
+            if [ -n "$SEL" ] && ! grep -qw "$p" <<<"$SEL"; then continue; fi
+            bash .github/fabrica/wp-svn-deploy.sh "$p"
+          done

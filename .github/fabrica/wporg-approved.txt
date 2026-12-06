@@ -1,0 +1,2 @@
+# Plugins APROBADOS en wordpress.org (slug = carpeta). Uno por línea.
+tiercart-quantity-discounts

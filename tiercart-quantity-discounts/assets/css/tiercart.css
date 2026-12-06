@@ -1,0 +1,8 @@
+.tiercart-tiers{margin:0 0 1.25em}
+.tiercart-tiers__title{font-weight:600;margin:0 0 .4em}
+.tiercart-tiers__note{font-size:.9em;margin:0 0 .4em}
+.tiercart-tiers__table{width:100%;border-collapse:collapse;font-size:.95em}
+.tiercart-tiers__table th,.tiercart-tiers__table td{padding:.45em .6em;border:1px solid rgba(0,0,0,.12);text-align:left}
+.tiercart-tiers__table tr.is-active td{background:rgba(46,125,50,.1);font-weight:600}
+.tiercart-nudge--block{padding:.75em 1em;margin:0 0 .75em;border-left:4px solid #2e7d32;background:rgba(46,125,50,.08)}
+.tiercart-savings{margin:0 0 .75em;font-weight:600;color:#2e7d32}
